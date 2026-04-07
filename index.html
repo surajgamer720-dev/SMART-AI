@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logo AI Chat</title>
+  
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FCFAF5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Logo AI">
+  <link rel="apple-touch-icon" href="logo-AI.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Logo AI">
+  
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Floral Background Elements -->
+  <div class="floral-bg-wash"></div>
+  <svg class="floral-flower-left" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 100 Q10 80 25 70 Q15 50 30 45 Q20 25 40 20 Q35 10 50 15 Q70 5 75 20 Q90 15 95 30 Q110 25 105 40 Q115 50 100 55 Q110 70 95 75 Q105 90 85 90 Q70 100 60 95 Q40 100 20 100Z" fill="#D8A7B9" fill-opacity="0.4"/>
+    <path d="M45 85 Q35 70 50 65 Q40 50 55 48 Q45 35 60 35 Q65 25 75 30 Q85 25 85 35 Q95 40 90 50 Q100 60 85 65 Q95 80 75 80 Q60 85 45 85Z" fill="#A3B8A6" fill-opacity="0.3"/>
+    <circle cx="40" cy="30" r="8" fill="#C5B9D8" fill-opacity="0.5"/>
+    <circle cx="70" cy="55" r="6" fill="#D8A7B9" fill-opacity="0.4"/>
+    <circle cx="30" cy="70" r="5" fill="#A3B8A6" fill-opacity="0.4"/>
+  </svg>
+  <svg class="floral-flower-right" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M40 75 Q30 60 45 55 Q35 40 50 38 Q40 25 55 28 Q60 18 70 25 Q75 20 72 30 Q78 38 68 42 Q75 55 60 58 Q65 70 50 70 Q45 75 40 75Z" fill="#D8A7B9" fill-opacity="0.3"/>
+    <circle cx="50" cy="35" r="5" fill="#C5B9D8" fill-opacity="0.4"/>
+    <circle cx="40" cy="55" r="4" fill="#A3B8A6" fill-opacity="0.35"/>
+  </svg>
+
+  <!-- PWA Install Banner -->
+  <div id="installBanner" class="install-banner hidden">
+    <div class="install-banner-content">
+      <span class="install-icon">📱</span>
+      <span>Install Logo AI for a better experience</span>
+    </div>
+    <div class="install-banner-actions">
+      <button class="btn-install" onclick="installPWA()">Install</button>
+      <button class="btn-dismiss" onclick="dismissInstall()">✕</button>
+    </div>
+  </div>
+
+  <!-- Offline Indicator -->
+  <div id="offlineIndicator" class="offline-indicator hidden">
+    <span class="offline-icon">⚠️</span>
+    <span>You're offline. Messages will be sent when connected.</span>
+  </div>
+
+  <!-- Update Available Banner -->
+  <div id="updateBanner" class="update-banner hidden">
+    <span>New version available!</span>
+    <button onclick="updateServiceWorker()">Refresh to update</button>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ API Settings</h2>
+        <button class="close-btn" onclick="closeSettings()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label for="apiKeyInput">AIHubMix API Key</label>
+        <div class="api-key-wrapper">
+          <input type="password" id="apiKeyInput" placeholder="Enter your AIHubMix API key..." />
+          <button class="toggle-eye" onclick="toggleApiKeyVisibility()">👁️</button>
+        </div>
+        <p class="hint">Get your API key from <a href="https://aihubmix.com" target="_blank">aihubmix.com</a>. Your key is stored locally.</p>
+        
+        <label for="modelSelect">Model</label>
+        <select id="modelSelect" class="model-select">
+          <option value="gpt-4.1-free">GPT-4.1 Free</option>
+          <option value="gpt-4o">GPT-4o</option>
+          <option value="gpt-4o-mini">GPT-4o Mini</option>
+          <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+        </select>
+        
+        <label>
+          <input type="checkbox" id="notifyToggle" checked style="margin-right:8px;">
+          Enable desktop notifications
+        </label>
+        <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Preview Modal -->
+  <div id="imagePreviewModal" class="modal-overlay hidden">
+    <div class="modal image-preview-modal">
+      <div class="modal-header">
+        <h2>📷 Image Preview</h2>
+        <button class="close-btn" onclick="closeImagePreview()">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img id="previewImage" src="" alt="Preview" style="max-width:100%;max-height:400px;border-radius:12px;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Overlay (for mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- Main App -->
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <button class="btn-new-chat" onclick="startNewChat()">
+          <span class="plus-icon">+</span> New Chat
+        </button>
+      </div>
+      <div class="sidebar-history">
+        <div id="historySection"></div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn-sidebar-action" onclick="openSettings()">⚙️ Settings</button>
+        <button class="btn-sidebar-action btn-danger" onclick="deleteAllHistory()">🗑️ Delete All</button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <!-- Top Bar -->
+      <div class="chat-topbar">
+        <button class="btn-home-nav" onclick="goToHome()" title="Go to Home">🏠</button>
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <span id="chatTitle" class="chat-title">New Chat</span>
+        <div class="topbar-actions">
+          <button class="btn-icon" onclick="deleteCurrentChat()" title="Delete this chat">🗑️</button>
+          <button class="btn-icon" onclick="copyChat()" title="Copy entire chat">📋</button>
+        </div>
+      </div>
+
+      <!-- Homepage / Welcome Screen -->
+      <div id="welcomeScreen" class="welcome-screen">
+        <div class="welcome-content">
+          <p id="greetingTime" class="greeting-text">Good afternoon</p>
+          <p id="greetingName" class="greeting-name">User</p>
+          <h2 class="greeting-question">What can I help you with today?</h2>
+          
+          <!-- Image Preview Bar (Homepage) -->
+          <div class="home-image-preview hidden" id="homeImagePreview">
+            <div class="home-images-grid" id="homeImagesGrid"></div>
+          </div>
+          
+          <!-- Input Area -->
+          <div class="home-input-area">
+            <div class="input-wrapper">
+              <button class="btn-image-upload" onclick="document.getElementById('homeImageUpload').click()" title="Upload images">
+                📷
+              </button>
+              <input type="text" id="messageInput" placeholder="Ask anything, or drop an image..." onkeydown="handleHomeKeyDown(event)" />
+              <button class="btn-home-send" onclick="sendFromHome()" title="Send message">
+                ➤
+              </button>
+              <input type="file" id="homeImageUpload" accept="image/*" multiple hidden onchange="handleHomeImageUpload(event)" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages Container -->
+      <div id="messagesContainer" class="messages-container hidden"></div>
+
+      <!-- Typing Indicator -->
+      <div id="typingIndicator" class="typing-indicator hidden">
+        <div class="typing-bubble">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- Input Area (Chat Mode) -->
+      <div class="input-area chat-mode hidden" id="chatInputArea">
+        <div class="image-preview-bar hidden" id="imagePreviewBar">
+          <img id="uploadedImagePreview" src="" alt="upload" />
+          <button class="remove-image" onclick="removeUploadedImage()">✕</button>
+        </div>
+        <div class="input-row">
+          <button class="btn-icon" onclick="document.getElementById('imageUpload').click()" title="Upload image">
+            📷
+          </button>
+          <input type="file" id="imageUpload" accept="image/*" hidden />
+          <textarea id="chatMessageInput" placeholder="Type your message..." rows="1"></textarea>
+          <button id="sendBtn" class="btn-send" onclick="sendMessage()" title="Send message">
+            ➤
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer Disclaimer -->
+  <div class="footer-disclaimer">
+    AI may make mistakes. Verify important information.
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

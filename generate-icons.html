@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head><title>Generate PWA Icons</title></head>
+<body>
+<h3>Select your logo file and right-click to save each icon:</h3>
+<input type="file" id="logoInput" accept="image/*" onchange="loadLogo()">
+<br><br>
+<div id="icons"></div>
+<script>
+const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+const container = document.getElementById('icons');
+
+function loadLogo() {
+  const input = document.getElementById('logoInput');
+  const file = input.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      generateIcons(img);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function generateIcons(img) {
+  container.innerHTML = '';
+  sizes.forEach(size => {
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    
+    ctx.drawImage(img, 0, 0, size, size);
+    
+    const div = document.createElement('div');
+    div.style.margin = '20px';
+    div.style.display = 'inline-block';
+    div.innerHTML = `<p>${size}x${size}</p><a href="${canvas.toDataURL()}" download="icon-${size}x${size}.png"><img src="${canvas.toDataURL()}" width="80" style="border:1px solid #333;border-radius:8px;"></a>`;
+    container.appendChild(div);
+  });
+}
+</script>
+</body>
+</html>
